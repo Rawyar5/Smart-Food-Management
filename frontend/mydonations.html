@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width,
+          initial-scale=1.0">
+
+    <title>
+        My Donations
+    </title>
+
+    <!-- Bootstrap -->
+    <link href=
+"https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+    rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet"
+    href=
+"https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+
+    <style>
+
+        body{
+
+            min-height: 100vh;
+
+            background:
+            linear-gradient(
+                135deg,
+                #11998e,
+                #38ef7d
+            );
+
+            overflow-x: hidden;
+
+        }
+
+
+        /* NAVBAR */
+
+        .navbar{
+
+            backdrop-filter:
+            blur(10px);
+
+            background:
+            rgba(0,0,0,0.2);
+
+        }
+
+
+        /* TITLE */
+
+        .page-title{
+
+            color: white;
+
+            font-size: 3rem;
+
+            font-weight: bold;
+
+        }
+
+
+        /* DONATION CARD */
+
+        .donation-card{
+
+            border: none;
+
+            border-radius: 25px;
+
+            overflow: hidden;
+
+            transition: 0.4s;
+
+            background:
+            rgba(255,255,255,0.15);
+
+            backdrop-filter:
+            blur(15px);
+
+            color: white;
+
+            box-shadow:
+            0 8px 32px rgba(0,0,0,0.2);
+
+        }
+
+
+        .donation-card:hover{
+
+            transform:
+            translateY(-10px);
+
+            box-shadow:
+            0 12px 30px rgba(0,0,0,0.3);
+
+        }
+
+
+        /* IMAGE */
+
+        .donation-image{
+
+            height: 250px;
+
+            object-fit: cover;
+
+            transition: 0.4s;
+
+        }
+
+
+        .donation-card:hover .donation-image{
+
+            transform:
+            scale(1.05);
+
+        }
+
+
+        /* BADGES */
+
+        .status-badge{
+
+            padding:
+            8px 16px;
+
+            border-radius:
+            50px;
+
+            font-size: 0.9rem;
+
+            font-weight: bold;
+
+        }
+
+
+        /* BUTTON */
+
+        .accept-btn{
+
+            padding: 12px;
+
+            border-radius: 15px;
+
+            font-weight: bold;
+
+            transition: 0.3s;
+
+            border: none;
+
+        }
+
+
+        .accept-btn:hover{
+
+            transform:
+            translateY(-3px);
+
+        }
+
+
+        /* FOOTER */
+
+        footer{
+
+            background:
+            rgba(0,0,0,0.8);
+
+            backdrop-filter:
+            blur(10px);
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-expand-lg navbar-dark shadow-lg">
+
+    <div class="container">
+
+        <a class="navbar-brand fw-bold"
+           href="dashboard.html">
+
+            Smart Food Waste AI
+
+        </a>
+
+    </div>
+
+</nav>
+
+
+
+<!-- MAIN SECTION -->
+<div class="container py-5">
+
+
+    <!-- TITLE -->
+    <div class="text-center mb-5">
+
+        <h1 class="page-title">
+
+            My Donations
+
+        </h1>
+
+        <p class="text-white">
+
+            Track and manage your
+            food donation lifecycle
+
+        </p>
+
+    </div>
+
+
+    <!-- DONATION CONTAINER -->
+    <div class="row g-4"
+         id="donationContainer">
+
+    </div>
+
+</div>
+
+
+
+<!-- FOOTER -->
+<footer class="text-white text-center p-4 mt-5">
+
+    <p class="mb-0">
+
+        © 2026 Smart Food Waste Management System
+
+    </p>
+
+</footer>
+
+
+
+<script>
+
+const donationContainer =
+document.getElementById(
+    "donationContainer"
+);
+
+
+// Logged in user
+const user =
+JSON.parse(
+    localStorage.getItem(
+        "loggedInUser"
+    )
+);
+
+
+// ====================================
+// LOAD DONOR FOODS
+// ====================================
+
+async function loadMyDonations(){
+
+    try{
+
+        const response =
+        await fetch(
+            "http://localhost:8080/foods"
+        );
+
+        const foods =
+        await response.json();
+
+
+        donationContainer.innerHTML = "";
+
+
+        foods.forEach(food => {
+
+            const card =
+            document.createElement("div");
+
+            card.classList.add(
+                "col-md-4"
+            );
+
+
+            // STATUS BADGE
+            let statusBadge = "";
+
+            if(food.completed){
+
+                statusBadge =
+
+                `<span class=
+                "badge bg-primary status-badge">
+
+                Completed
+
+                </span>`;
+
+            }
+
+            else if(food.requested){
+
+                statusBadge =
+
+                `<span class=
+                "badge bg-warning text-dark status-badge">
+
+                Requested
+
+                </span>`;
+
+            }
+
+            else{
+
+                statusBadge =
+
+                `<span class=
+                "badge bg-success status-badge">
+
+                Available
+
+                </span>`;
+
+            }
+
+
+            card.innerHTML = `
+
+                <div class="card donation-card h-100">
+
+
+                    <!-- IMAGE -->
+                    <img
+
+                    src="${
+                        food.imageUrl ||
+
+'https://images.unsplash.com/photo-1504674900247-0877df9cc836'
+                    }"
+
+                    class="card-img-top donation-image">
+
+
+                    <!-- BODY -->
+                    <div class="card-body">
+
+                        <div class=
+                        "d-flex justify-content-between
+                        align-items-center mb-3">
+
+                            <h4 class="fw-bold">
+
+                                ${food.foodName}
+
+                            </h4>
+
+                            ${statusBadge}
+
+                        </div>
+
+
+                        <p>
+
+                            ${food.description}
+
+                        </p>
+
+
+                        <p>
+
+    <i class=
+    "bi bi-geo-alt-fill me-2">
+    </i>
+
+    ${food.location}
+
+</p>
+
+
+<!-- GOOGLE MAP BUTTON -->
+<a
+
+href=
+"https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(food.location)}"
+
+target="_blank"
+
+class=
+"btn btn-light w-100 mb-3 fw-bold"
+
+>
+
+<i class="bi bi-map-fill me-2">
+</i>
+
+Open Location in Google Maps
+
+</a>
+
+
+                        <p>
+
+                            <i class=
+                            "bi bi-clock-fill me-2">
+                            </i>
+
+                            ${food.expiryTime}
+
+                        </p>
+
+
+                        ${
+                            food.requested
+
+                            ?
+
+                            `
+
+                            <div class=
+                            "alert alert-light">
+
+                                Requested By:
+
+                                <strong>
+
+                                ${food.requestedBy}
+
+                                </strong>
+
+                            </div>
+
+
+                            <button
+
+                            class=
+                            "btn btn-light w-100 accept-btn"
+
+                            onclick=
+                            "acceptRequest(${food.id})"
+
+                            ${food.completed
+                                ? "disabled"
+                                : ""}
+
+                            >
+
+                                ${food.completed
+
+                                    ?
+
+                                    "Donation Completed"
+
+                                    :
+
+                                    "Accept Request"}
+
+                            </button>
+
+                            `
+
+                            :
+
+                            ""
+
+                        }
+
+                    </div>
+
+                </div>
+
+            `;
+
+            donationContainer.appendChild(
+                card
+            );
+
+        });
+
+    }
+
+    catch(error){
+
+        console.error(error);
+
+        alert(
+            "Failed to load donations"
+        );
+
+    }
+
+}
+
+
+loadMyDonations();
+
+
+
+// ====================================
+// ACCEPT REQUEST FUNCTION
+// ====================================
+
+async function acceptRequest(foodId){
+
+    try{
+
+        // Fetch foods
+        const response =
+        await fetch(
+            "http://localhost:8080/foods"
+        );
+
+        const foods =
+        await response.json();
+
+        // Find food
+        const selectedFood =
+        foods.find(
+            food => food.id === foodId
+        );
+
+        // Mark completed
+        selectedFood.completed = true;
+
+        // Update backend
+        const updateResponse =
+        await fetch(
+
+            `http://localhost:8080/foods/${foodId}`,
+
+            {
+
+                method: "PUT",
+
+                headers: {
+                    "Content-Type":
+                    "application/json"
+                },
+
+                body:
+                JSON.stringify(
+                    selectedFood
+                )
+
+            }
+
+        );
+
+        if(updateResponse.ok){
+
+            alert(
+                "Donation Completed Successfully!"
+            );
+
+            location.reload();
+
+        }
+
+        else{
+
+            alert(
+                "Failed to complete donation"
+            );
+
+        }
+
+    }
+
+    catch(error){
+
+        console.error(error);
+
+        alert(
+            "Backend Error"
+        );
+
+    }
+
+}
+
+</script>
+
+</body>
+</html>
